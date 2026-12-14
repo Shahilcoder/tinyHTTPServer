@@ -1,0 +1,86 @@
+[intro]
+Episode two: H T T P status, the smallest module. Every module that handles a request speaks in its enumeration, so we'll read how it's built and which code path sends each status.
+
+[classes]
+A response starts with a status line: the H T T P version, a three digit status code, and a reason phrase. The first digit is the class; R F C ninety one ten defines five.
+
+[classes_used]
+This server uses three. Two x x is success. Four x x is a client error: the server attributes the failure to the request, malformed or naming something it won't serve. Five x x is a server error: the request may be valid, and the server failed to serve it.
+
+[classes_unused]
+It never sends one x x, informational, or three x x, redirection. A directory requested without its trailing slash gets four oh four, not a three oh one redirect, a shortcut marked in the static files code.
+
+[codes]
+Nine codes, each with its standard reason phrase. First the file, then the line that sends each one.
+
+[header]
+This is the whole module: forty three lines, and no dot C file. One enumeration and one small function have nothing worth compiling on their own.
+
+[guard]
+An include guard wraps it. Router dot C includes three headers that each include this one. Without the guard, the second copy redefines every enumeration constant, a compile error. With it, the preprocessor skips the body after the first time.
+
+[enum_values]
+Each enumeration constant has an explicit value equal to its wire code: H T T P OK is two hundred, H T T P NOT FOUND is four oh four. The value is the status code, so printing it is a percent d conversion, with no lookup.
+
+[enum_alt]
+The alternative is a dense enumeration, zero to eight, indexing a table of numeric codes. That's two lists that must stay in the same order, and a reordering bug sends the wrong code without a single warning.
+
+[typedef]
+Typedef enum names an untagged enumeration H T T P status, so the type is written as one word, never enum something. The trailing comma after the last enumerator is legal since C ninety nine, so adding a code is a one line diff.
+
+[reason]
+The function H T T P status reason maps a status to its reason phrase. R F C ninety one twelve tells clients to ignore the phrase; it's for people reading curl output and logs.
+
+[static]
+It's static inline because it's defined, not just declared, in a header. Without static, every dot C file that includes it emits an external definition of the same symbol, and the link fails with a multiple definition error. Static gives it internal linkage: each translation unit gets its own private copy, invisible to the linker.
+
+[inline]
+Inline is only a hint; the compiler may or may not inline the call. What it does buy: translation units that include the header but never call the function, all but H T T P response dot C, get no unused function warning. Plain inline without static would need an extern definition in one dot C file, or a call that isn't inlined fails to link.
+
+[switch]
+The switch has no default case, on purpose. Dash W all enables dash W switch, which warns when a switch on an enumerated type leaves an enumerator unhandled. Add four twenty nine to the enum, forget its phrase, and the build says so. With the W error option on, it fails.
+
+[switch_default]
+A default case would silence that: dash W switch only checks switches without one. So the phrases can't fall out of step with the enum unnoticed.
+
+[unknown]
+The return after the switch covers the rest. A C enum object can hold any value of its underlying integer type, so four eighteen cast to H T T P status compiles and matches no case. Without that line, control runs off the end of a non-void function, and using the result is undefined behaviour. Nothing here produces such a value; it's a cheap guard.
+
+[flow]
+Now the flow. H T T P status is the error type of the request path: four modules produce one instead of minus one and errno, and only the response module turns it into bytes.
+
+[code_400]
+The parser answers H T T P status code four hundred, Bad Request, to a malformed request line: no C R L F, a missing space, or a method that isn't one to seven uppercase letters.
+
+[code_414]
+A request target over ten twenty four bytes is four fourteen, URI Too Long. A version that isn't eight characters starting with H T T P slash is four hundred, but any other eight character version starting with H T T P slash, even H T T P slash a b c, is five oh five, H T T P Version Not Supported. Decode path returns its own status, passed straight up.
+
+[code_431]
+Four thirty one, Request Header Fields Too Large, comes from the server, not the parser: the head didn't fit in the eight kilobyte buffer, so there's nothing to parse.
+
+[code_cast]
+Note the casts. An enumeration constant has type int, so the four thirty one log line passes it bare. An object of an enumerated type has an implementation-defined integer type, so the variable status is cast to int to match percent d.
+
+[code_405]
+Four oh five, Method Not Allowed, comes from router dispatch: a method that parsed but isn't GET or HEAD. So P U T gets four oh five, while lowercase get is malformed, four hundred. The health route sends two hundred, OK.
+
+[code_errno]
+Static files maps the errno from real path and open onto statuses: E NO ENT and E NOT DIR are four oh four, Not Found; E ACCES is four oh three, Forbidden; E NAME TOO LONG is four fourteen. Anything else is five hundred, Internal Server Error. This switch has a default, correctly: it's on an int, where no list is exhaustive.
+
+[code_403]
+Open regular file sends four oh three for a path that fails the safety check or resolves outside the document root, and four fourteen when the joined path overflows its buffer.
+
+[code_500]
+F stat failing is five hundred. A directory is four oh four, and any other type that open succeeds on, such as a character device, is four oh three.
+
+[code_200]
+Static files serve sends any failure with H T T P send error, otherwise two hundred and the file, and returns the status for the access log. Known limit: a failed write is still logged as two hundred.
+
+[code_send]
+Finally, consumption. H T T P send head prints the value and its phrase into the status line, and adds the Allow header that R F C ninety one ten requires on a four oh five.
+
+[code_error]
+And H T T P send error makes the body from the same two values, so every error response is self-describing plain text.
+
+[outro]
+Next: finding the request, where the parser locates the end of the head and splits the request line.

@@ -1,0 +1,74 @@
+[intro]
+Episode three split the request line into a method, a target and a version. This episode is the second half of H T T P request parse: validating each piece, and percent-decoding the target into a fixed-size path buffer.
+
+[boundary]
+This is the trust boundary. Every byte here was chosen by whoever opened the connection. The parser works on pointer and length pairs, never on N U L terminated strings, because a client can send a zero byte. And every length is checked before anything is copied.
+
+[order]
+The checks run in a fixed order: the method, the target's length, the version, then decoding. The first failure returns its status code. The parser never repairs a request.
+
+[method]
+is valid method accepts one to seven bytes, each an upper-case letter, A to Z. Seven is H T T P method max, the length of OPTIONS, the longest standard method.
+
+[method_400]
+Anything else is malformed: an empty method, lower-case get, a digit, a byte above one twenty seven. The result is H T T P status code four hundred, Bad Request.
+
+[method_405]
+But a well-formed method this server doesn't implement, like PUT or DELETE, passes the parser. The router rejects it later, with H T T P status code four oh five, Method Not Allowed. One limit of the length cap: PROPFIND, a registered eight-letter method, gets four hundred.
+
+[version]
+The version must be exactly eight bytes, H T T P version length, and start with H T T P slash. Anything else isn't an H T T P version at all: four hundred.
+
+[version_505]
+Any other eight byte version starting with H T T P slash, like H T T P slash two point zero, or even H T T P slash a b c, gets H T T P status code five oh five, H T T P Version Not Supported. Only the shape is checked: the wrong shape is four hundred, the right shape but not one point zero or one point one is five oh five.
+
+[pct]
+Now the target. R F C thirty nine eighty six defines percent-encoding: a percent sign, then two hex digits, encode one byte. Percent two zero is a space. Percent two E is a dot.
+
+[hex]
+hex value maps one character. Digits map to zero through nine. Lower-case a to f and upper-case A to F map to ten through fifteen: the R F C makes the two cases equivalent. Anything else returns minus one, a value no digit can produce.
+
+[decode_root]
+decode path takes the destination buffer and its capacity. First, the target must start with a slash. An asterisk, or an absolute U R L, is four hundred.
+
+[decode_query]
+The loop stops at the first raw question mark, which drops the query string: nothing in this server reads parameters. The test is on the raw byte, so percent three F decodes to a literal question mark inside the path.
+
+[decode_cast]
+Each byte is read through an unsigned char cast. Where char is signed, a byte at or above hex eighty would be negative, and the control character check would reject it. With the cast, U T F eight bytes pass.
+
+[decode_escape]
+On a percent sign, it first checks that two more bytes exist. A target ending in percent, or percent and one digit, is four hundred, not a read past the end of the target.
+
+[decode_hex]
+Both digits go through hex value. If either is minus one, four hundred. Otherwise the byte is high times sixteen plus low, and i skips the two digits.
+
+[demo_ok]
+Slash a percent two zero b. Slash and a copy through. Percent two zero becomes one byte, hex twenty, a space. Then b. Six bytes in, four out: decoding never makes a path longer.
+
+[demo_nul]
+Slash a percent zero zero b. The escape is well formed, so the decoder produces a zero byte, and the control character check rejects it. Four hundred.
+
+[control]
+is control rejects every byte below hex twenty, and D E L, hex seven F. It runs on the decoded byte. That's the point: percent zero zero and percent zero A are printable text until they're decoded.
+
+[nul_why]
+Why reject N U L: the path becomes a C string. Take slash secret dot T X T, percent zero zero, dot H T M L. Code that inspects every byte sees an H T M L file. Every C string function, including the open system call, sees secret dot T X T. Rejecting it keeps the bytes and the string the same path.
+
+[lf_why]
+Why line feeds and other controls: the access log prints the path, so a decoded line feed would let a client forge a log line. And a path copied into a response header could inject a header. Today the path never reaches a header; this check doesn't depend on that.
+
+[length]
+Then the length check, before the write. out plus one must stay below dst size, leaving room for the terminating zero byte. Otherwise, H T T P status code four fourteen, U R I Too Long. decode path trusts nothing about its caller.
+
+[length_caller]
+The caller checked first anyway. A target longer than H T T P path max, one thousand twenty four bytes, is four fourteen before decoding starts. Since decoding never lengthens, the inner check can't fire today: it's defence in depth. The early check counts the query string too, so a long query string is four fourteen, even though it's dropped.
+
+[copy]
+Only after every check passes does the parser copy. At most seven method bytes into an eight byte array. Exactly eight version bytes into nine. Those mem copy calls are safe because of the checks above, not because of anything at the copy.
+
+[order_why]
+Last, why decode before checking safety. The parser doesn't decide whether a path is safe. static files is safe path, in episode six, does, on the decoded path. Run on the raw target, percent two E percent two E is harmless text, and becomes dot dot only after the check. Check the bytes the file system will see.
+
+[outro]
+Next: writing responses, where partial writes, checked snprintf, and HEAD come in.

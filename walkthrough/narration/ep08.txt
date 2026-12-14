@@ -1,0 +1,56 @@
+[intro]
+The router: about forty lines that decide which code answers a request. It's built on function pointers, so we start with exactly how those work in C.
+
+[fp_decay]
+A function's name, used in an expression, is converted to a pointer to that function, the way an array's name decays to a pointer to its first element. Writing ampersand add is also allowed, and gives the same pointer.
+
+[fp_decl]
+The declarator reads: the return type, then a star and the name inside parentheses, then the parameter types. The parentheses matter. Function call parentheses bind tighter than the star, so without them, int star f of void declares a function returning a pointer to int.
+
+[fp_call]
+To call through the pointer, write op, then the arguments. Writing star op in parentheses is equivalent: dereferencing gives back the function, which immediately decays to a pointer again. The call operator always operates on a pointer to function.
+
+[fp_typedef]
+That syntax gets hard to read inside structs and parameter lists, so name the type once. A typedef uses the same declarator, with the type name where the variable name was. This code typedefs the pointer type. The alternative typedefs the function type itself, and writes the star at each use. Both are standard C.
+
+[fp_types]
+The pointer's type includes the whole signature: the return type and every parameter type. Assigning a function with a different signature is a constraint violation, so the compiler must diagnose it. A cast silences that, but calling through a mismatched type is undefined behavior.
+
+[fp_null]
+A function pointer can be null, and calling a null function pointer is undefined behavior, in practice a segmentation fault. If a pointer can be null, test it before the call. We'll see why the router never needs to.
+
+[route_types]
+Now the router. Route Handler is a pointer to a function taking the client's socket file descriptor and a boolean, send body, and returning an H T T P status. A Route pairs a path with a handler. There's no method field: the method rules are the same for every path, so they live in router dispatch.
+
+[route_health]
+The only handler, handle health, sends the text o k with H T T P status code two hundred, O K, through the function H T T P send text. The cast to void discards the result: if the write failed, the client is gone and there's nothing left to do. It's static, so it has internal linkage. The only way to reach it is through the table.
+
+[route_table]
+The table is a static const array of Route. Each row is a string literal and a function name, which decays to the pointer. Adding an endpoint means writing a handler and adding one row. No registration call, and no change to router dispatch.
+
+[route_const]
+Const matters here. Assigning to a row is a compile error, and the toolchain puts the table in memory that is read only at run time. So a stray write through a corrupted pointer faults, instead of silently redirecting a route to other code.
+
+[dispatch_method]
+Router dispatch first classifies the method, comparing it with GET and HEAD using the standard library function S T R C M P. The parser accepts any method token of up to seven uppercase letters, so the policy is decided here. Anything else gets H T T P status code four oh five, Method Not Allowed, before any route is looked up, so it applies to static files too.
+
+[dispatch_allow]
+The Allow header comes from episode five: H T T P send head adds Allow: GET, HEAD whenever the status is four oh five, as R F C ninety one ten requires. Send body is true there, because that branch never sees a HEAD request.
+
+[dispatch_scan]
+Then a linear scan. The bound, size of routes divided by size of routes index zero, is the element count, computed at compile time. So there's no sentinel row, and no separate count to keep in sync. Matching is an exact S T R C M P on the path, which the parser has already percent-decoded and stripped of its query string.
+
+[dispatch_linear]
+A linear scan is the right structure at this size. With one row it's a single string comparison. A hash table or a trie only pays off with many routes, and a few comparisons are negligible next to the system calls every request already makes.
+
+[dispatch_call]
+On a match, the call goes through the pointer: routes index i dot handler, then the arguments. The second argument is is get. It's true for GET and false for HEAD, and the handler then writes the same head, with the same Content-Length, and no body. One handler serves both methods, so HEAD can't drift from GET.
+
+[dispatch_fallback]
+No match falls through to the function static files serve, with the same is get flag. Routes are checked first, so they shadow files: a file named health in the document root can never be served at slash health.
+
+[dispatch_status]
+Every branch returns the H T T P status it sent, which handle client prints in the access log. It's the status chosen, not proof of delivery: handle health returns two hundred even when its write failed.
+
+[outro]
+Next: sockets, from the socket system call to the accept loop that feeds router dispatch.

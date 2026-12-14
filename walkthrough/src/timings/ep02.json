@@ -1,0 +1,118 @@
+{
+  "intro": {
+    "start": 0.5,
+    "duration": 10.24
+  },
+  "classes": {
+    "start": 11.19,
+    "duration": 10.453
+  },
+  "classes_used": {
+    "start": 22.093,
+    "duration": 14.592
+  },
+  "classes_unused": {
+    "start": 37.135,
+    "duration": 11.947
+  },
+  "codes": {
+    "start": 49.532,
+    "duration": 5.12
+  },
+  "header": {
+    "start": 55.102,
+    "duration": 8.021
+  },
+  "guard": {
+    "start": 63.573,
+    "duration": 13.163
+  },
+  "enum_values": {
+    "start": 77.186,
+    "duration": 13.376
+  },
+  "enum_alt": {
+    "start": 91.012,
+    "duration": 10.923
+  },
+  "typedef": {
+    "start": 102.385,
+    "duration": 13.163
+  },
+  "reason": {
+    "start": 115.997,
+    "duration": 10.325
+  },
+  "static": {
+    "start": 126.773,
+    "duration": 17.749
+  },
+  "inline": {
+    "start": 144.972,
+    "duration": 18.923
+  },
+  "switch": {
+    "start": 164.345,
+    "duration": 15.68
+  },
+  "switch_default": {
+    "start": 180.475,
+    "duration": 7.68
+  },
+  "unknown": {
+    "start": 188.605,
+    "duration": 19.52
+  },
+  "flow": {
+    "start": 208.575,
+    "duration": 10.005
+  },
+  "code_400": {
+    "start": 219.03,
+    "duration": 10.837
+  },
+  "code_414": {
+    "start": 230.317,
+    "duration": 19.84
+  },
+  "code_431": {
+    "start": 250.607,
+    "duration": 8.213
+  },
+  "code_cast": {
+    "start": 259.271,
+    "duration": 13.355
+  },
+  "code_405": {
+    "start": 273.075,
+    "duration": 12.245
+  },
+  "code_errno": {
+    "start": 285.771,
+    "duration": 19.008
+  },
+  "code_403": {
+    "start": 305.229,
+    "duration": 9.344
+  },
+  "code_500": {
+    "start": 315.023,
+    "duration": 7.829
+  },
+  "code_200": {
+    "start": 323.302,
+    "duration": 10.816
+  },
+  "code_send": {
+    "start": 334.568,
+    "duration": 10.475
+  },
+  "code_error": {
+    "start": 345.493,
+    "duration": 6.592
+  },
+  "outro": {
+    "start": 352.535,
+    "duration": 4.821
+  }
+}

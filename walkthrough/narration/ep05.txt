@@ -1,0 +1,65 @@
+[intro]
+This episode reads H T T P response: four functions that put every byte of every response on the wire. The hard part isn't formatting. It's that the write system call doesn't promise to write what you ask.
+
+[fd]
+A socket is a file descriptor: a small integer indexing the process's table of open files. So a response goes out through the same write system call used for files. The function write all takes the descriptor, a pointer, and a length.
+
+[partial]
+write returns the number of bytes it copied into the socket's send buffer, and that can be fewer than asked. When the buffer is full, write blocks. If a signal handler runs, or the send timeout expires, after some bytes were copied, write returns that partial count instead of an error.
+
+[loop]
+So the loop advances the pointer by n, shrinks the length by n, and calls write again until nothing is left. The pointer is an unsigned char pointer because arithmetic on a void pointer isn't standard C. Code that calls write once and moves on sends a truncated response under load.
+
+[eintr]
+If the signal arrives before any byte is copied, write returns minus one with the error code E INTR. Nothing was sent, so retrying is correct. The handlers in main are installed without S A RESTART, so this path is real.
+
+[errors]
+Any other error ends the loop. E PIPE or E CONN RESET: the peer closed or reset the connection. E AGAIN: the five second send timeout expired with nothing sent.
+
+[sigpipe]
+Writing to a connection the peer has closed also raises SIG PIPE, and its default action terminates the process. main ignores SIG PIPE, so write fails with E PIPE instead. That's set up in episode ten.
+
+[convention]
+Every function in this module returns zero on success and minus one on failure, and minus one means the client is gone.
+
+[void]
+A caller that can't act on that failure casts the result to void. If sending the error response fails, there's nobody left to tell. The cast says the return value is ignored on purpose, not forgotten.
+
+[head]
+http send head builds the status line and every header in one five hundred twelve byte stack buffer, with one snprintf call, and sends it with one write all call. No allocation, and no write per header line.
+
+[allow]
+R F C ninety one ten requires a response with H T T P status code four oh five, Method Not Allowed, to carry an Allow header listing the supported methods. The conditional picks that header line or an empty string, and a percent S in the format string splices it in. One format string covers both cases.
+
+[lld]
+Content Length is a long long, printed with percent L L D. File sizes come from the F stat system call as off T, whose width depends on the platform, and printf has no length modifier for off T. The static file code converts it once to long long, which C guarantees is at least sixty four bits.
+
+[close]
+X Content Type Options nosniff, from episode one. Then Connection: close. H T T P one point one connections are persistent by default, so this tells the client the server closes after this response.
+
+[snprintf_ret]
+Now the check, in more depth. snprintf never writes more than the buffer size, including the terminating null byte. It returns the length the complete output would have had. So n greater than or equal to five twelve means the head was cut, and the cut always removes the blank line that ends it. Sending that would put a malformed head on the wire.
+
+[snprintf_cast]
+n is an int; size of is a size T. n less than zero is tested first, so when the cast runs, n is non-negative and the conversion keeps its value. Without the cast, the comparison trips dash W sign compare, from dash W extra, and passing n as the length trips dash W sign conversion. write all sends exactly n bytes; the null terminator stays behind.
+
+[text]
+http send text sends a complete text plain response. Content Length is the body's length from str len, cast explicitly from size T to long long.
+
+[head_sem]
+HEAD semantics. The response to HEAD carries the same header fields GET would get, including the real Content Length. Only the body is omitted. So the length is computed either way, and the send body flag decides only whether write all runs for the body. If the head fails, the body is never attempted.
+
+[head_static]
+The static file path follows the same rule with the file's size: send the head, then copy the file only if the head went out and send body is true.
+
+[error]
+http send error formats the body as the numeric code, a space, the reason phrase, and a newline, in a sixty four byte stack buffer, with the same truncation check. Then it hands the body to http send text.
+
+[error_wire]
+So every error is a valid text plain response with an exact Content Length. Here's four oh five, with its Allow header.
+
+[limit]
+One known limit. The send timeout applies to each write call, not to the response. A client that reads just often enough for every write call to make some progress within five seconds holds the single-threaded server indefinitely. Fixing that takes an overall deadline in the loop.
+
+[outro]
+Next: safe paths, and why dot dot and dotfiles never reach the file system.

@@ -1,0 +1,94 @@
+{
+  "intro": {
+    "start": 0.5,
+    "duration": 11.264
+  },
+  "mime_why": {
+    "start": 12.214,
+    "duration": 16.085
+  },
+  "mime_wrong": {
+    "start": 28.749,
+    "duration": 17.109
+  },
+  "mime_table": {
+    "start": 46.309,
+    "duration": 10.347
+  },
+  "mime_linear": {
+    "start": 57.105,
+    "duration": 18.923
+  },
+  "mime_strrchr": {
+    "start": 76.478,
+    "duration": 12.032
+  },
+  "mime_dirdot": {
+    "start": 88.96,
+    "duration": 10.901
+  },
+  "mime_multi": {
+    "start": 100.311,
+    "duration": 9.536
+  },
+  "mime_case": {
+    "start": 110.297,
+    "duration": 19.627
+  },
+  "mime_default": {
+    "start": 130.374,
+    "duration": 11.883
+  },
+  "trav": {
+    "start": 142.707,
+    "duration": 9.728
+  },
+  "trav_example": {
+    "start": 152.885,
+    "duration": 21.355
+  },
+  "trav_encoded": {
+    "start": 174.689,
+    "duration": 14.208
+  },
+  "safe_code": {
+    "start": 189.347,
+    "duration": 8.576
+  },
+  "safe_slash": {
+    "start": 198.373,
+    "duration": 17.963
+  },
+  "safe_backslash": {
+    "start": 216.786,
+    "duration": 13.589
+  },
+  "safe_loop": {
+    "start": 230.825,
+    "duration": 17.557
+  },
+  "safe_walk": {
+    "start": 248.833,
+    "duration": 18.304
+  },
+  "safe_segment": {
+    "start": 267.587,
+    "duration": 12.459
+  },
+  "safe_dotfiles": {
+    "start": 280.495,
+    "duration": 15.573
+  },
+  "safe_limit": {
+    "start": 296.519,
+    "duration": 10.432
+  },
+  "safe_depth": {
+    "start": 307.401,
+    "duration": 15.573
+  },
+  "outro": {
+    "start": 323.424,
+    "duration": 5.547
+  }
+}

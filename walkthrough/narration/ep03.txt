@@ -1,0 +1,77 @@
+[intro]
+Episode three: finding the request. Every byte the parser touches came from the network, so this module is the trust boundary. Today: finding the end of the request head, and splitting the request line into its three parts.
+
+[buf]
+Start with the input. The function handle client receives into an eight kilobyte array on the stack. The recv system call can fill every byte, and nothing writes a terminating null byte after the data.
+
+[buf_nul]
+So the parser never treats network data as a C string. A client can send a null byte anywhere: str len would stop at it, and str str would miss a terminator sitting after it. And with no null byte at all, both read past the end of the array.
+
+[buf_pairs]
+Instead, every function takes a pointer and a length, of type size T, and reads only below that length. The parser gets the head length, so it never sees bytes that followed the head.
+
+[struct]
+The output is the H T T P request struct: three fixed-size char arrays, owned by the caller on its stack. Parsing never allocates.
+
+[struct_enum]
+The sizes come from an anonymous enum. H T T P method max is seven, the length of OPTIONS, the longest standard method. H T T P path max caps the request target at one thousand and twenty four bytes. H T T P version length is exactly eight: H T T P slash one dot one.
+
+[struct_why_enum]
+Why an enum and not a define? An enumeration constant is an integer constant expression, so it can size an array, and unlike a macro it's a real identifier with scope. A const variable would not work: in C, unlike C plus plus, it isn't a constant expression.
+
+[struct_plus1]
+Each array is its limit plus one, for the terminating null byte. So the struct holds proper C strings for the code downstream. That conversion happens once, at the end of the parse, after validation.
+
+[head]
+The function H T T P request head length answers one question: is the head complete yet? It scans for C R L F C R L F, and returns the length up to and including it, or zero for not yet.
+
+[head_cond]
+The loop condition is i plus three less than len, not i less than len minus three. len is unsigned: below three bytes, len minus three wraps to a huge value and the loop reads out of bounds. As an addition, nothing wraps.
+
+[head_zero]
+Zero is unambiguous as the not-found value, because a complete head is at least four bytes long.
+
+[head_rescan]
+The server calls this after every recv, rescanning from byte zero. That's quadratic in the worst case, but the buffer is capped at eight kilobytes, so tracking a resume offset isn't worth the extra state.
+
+[head_lf]
+A known limit: only C R L F counts, though R F C ninety one twelve lets a recipient accept a bare line feed too. A client sending only line feeds never completes a head: it times out and is closed, or fills the buffer and gets H T T P status code four thirty one, Request Header Fields Too Large.
+
+[crlf]
+Parsing starts with the static function find C R L F: the same scan, for two bytes, returning a pointer to the carriage return, or a null pointer.
+
+[crlf_loop]
+The standard library function mem chr finds a single byte, not a sequence. mem mem would, but it isn't in I S O C or POSIX twenty oh eight, which is all this build declares. So it's a loop, again with i plus one less than len.
+
+[parse]
+Now the function H T T P request parse. It takes the complete head and its length, and it parses only the request line.
+
+[parse_line]
+First, find the end of that line. No C R L F means H T T P status code four hundred, Bad Request. The server only passes complete heads, but the function doesn't rely on that.
+
+[parse_rfc]
+R F C ninety one twelve defines the request line as the method, a single space, the request target, a single space, and the version. It also lets a recipient split on any run of whitespace. This code takes the strict reading: one space byte, nothing else.
+
+[parse_sp1]
+mem chr finds the first space. The length passed is line end minus method, so the search can't run past the request line into the header fields. No space means four hundred, Bad Request; a tab is not a separator.
+
+[parse_sp2]
+The target starts one byte after that space, and a second mem chr, bounded the same way, finds the space that ends it. Again, none means four hundred.
+
+[parse_version]
+The version is everything from there to line end. A third space, or a doubled one, lands inside a field and fails the checks in the next episode.
+
+[parse_ptrdiff]
+The lengths come from pointer subtraction. Subtracting two pointers into the same array yields a ptr diff T, which is signed. Here it's always the later pointer minus the earlier: mem chr only returns positions before line end, so target and version at most equal it. The smallest length is zero.
+
+[parse_cast]
+So the explicit cast to size T never sees a negative value, and it's lossless. It's required anyway: dash W sign conversion warns on the implicit signed to unsigned conversion.
+
+[parse_headers]
+That's all the parsing the head gets. The header fields, after the first C R L F, are never read, by design. The cost: R F C ninety one twelve requires a server to answer an H T T P one point one request without a Host header with four hundred, Bad Request. This server accepts it.
+
+[parse_next]
+At this point we have three pointer and length pairs, and nothing has been copied. Episode four validates each one, then copies them into the struct.
+
+[outro]
+Next: validating and decoding. The method and version checks, percent-decoding, and H T T P status code four fourteen, U R I Too Long.

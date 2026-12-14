@@ -14,7 +14,8 @@ typedef enum {
     HTTP_VERSION_NOT_SUPPORTED = 505,
 } HttpStatus;
 
-static inline const char *http_status_reason(HttpStatus status) {
+static inline const char *http_status_reason(HttpStatus status)
+{
     switch (status) {
     case HTTP_OK:
         return "OK";

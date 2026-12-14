@@ -1,0 +1,62 @@
+[intro]
+Episode six checked that a U R L path is well formed. This one opens it: prove the file is inside the document root, get a descriptor and a size, and stream it, without leaks or races.
+
+[symlink]
+The syntax check inspects the string, never the file system. If the document root contains a symbolic link named docs, pointing at slash E T C, then slash docs slash passwd has no dot segment and passes, yet it names a file outside the root.
+
+[build_path]
+The function open regular file reruns that check anyway: H T T P status code four oh three, Forbidden. A path ending in a slash gets index dot H T M L appended, so a directory serves its index file. The pieces are joined by a checked snprintf into a four kilobyte buffer. Truncation returns H T T P status code four fourteen, U R I Too Long, instead of opening a shorter, different path.
+
+[realpath]
+Then the POSIX function real path. It resolves dot, dot dot and every symbolic link into a canonical absolute path: our example becomes slash E T C slash passwd. It fails if the file doesn't exist, and errno becomes the status.
+
+[realpath_heap]
+The second argument is null, so real path mallocs the result. The alternative, a caller buffer, must hold PATH MAX bytes, a constant POSIX doesn't guarantee exists. The cost: this pointer must be freed on every return path.
+
+[free_paths]
+There are three. If real path fails, nothing was allocated. If the containment check fails, free, then four oh three. Otherwise it's freed straight after the open system call, before the result is checked, so no later return can leak it.
+
+[errno_save]
+Note the order: errno is saved into open errno before the free. POSIX twenty oh eight doesn't forbid free from changing errno, and the status must describe the open failure.
+
+[within]
+The containment check, is within root, compares against the document root, which main already passed through real path, as the header requires. Both sides must be canonical, or a root reached through a symbolic link would match nothing.
+
+[prefix_bug]
+S T R N C M P over the root's length is a prefix test on characters, not path components. With the root slash srv slash www, the resolved path slash srv slash www dash secret matches all eight characters, and would be accepted.
+
+[prefix_fix]
+So the next character decides. It must be a slash, a path below the root, or the terminating null byte, the root itself. A dash, or anything else, returns false: four oh three, Forbidden.
+
+[errno_map]
+Errors from real path and open go through status from errno. E NO ENT, no such file, and E NOT DIR, a component that isn't a directory, give H T T P status code four oh four, Not Found. E ACCESS, permission denied, gives four oh three, Forbidden. E NAME TOO LONG gives four fourteen, U R I Too Long. Anything else, such as E LOOP from a symbolic link cycle, is H T T P status code five hundred, Internal Server Error. Unlike episode two's switch, this one needs a default: errno values are open ended.
+
+[toctou]
+Next, time of check to time of use, T O C T O U. A server that calls stat on a path, sees a regular file, then opens the path, does two separate name lookups. In between, the name can be replaced by a symbolic link or a FIFO, and the check describes a different file from the one that's read.
+
+[toctou_fix]
+So this code opens first, with O read only and O close on exec, then calls F stat on the descriptor, not the path. A descriptor refers to the opened file itself: replacing the name afterwards changes neither what F stat reports nor what read returns. Close on exec keeps the descriptor out of child processes; this server never calls exec, so that's hygiene.
+
+[s_isreg]
+S IS REG admits regular files only. A directory, like slash docs without the trailing slash, is four oh four, Not Found; a redirect was left out on purpose. Anything else open succeeded on, such as a character device, is four oh three, Forbidden. A socket file never gets here: open fails, and that error maps to five hundred. Each early return closes the descriptor first.
+
+[size]
+Content-Length comes from S T size in that same F stat, so the header and the bytes sent describe the same file, not just the same name.
+
+[limits]
+Two known limits. The containment check is still by path: between real path and open, a directory could be swapped for a symbolic link. Closing that needs open at with O NO FOLLOW per component, or Linux's open at two. And open runs before the type check, so a FIFO in the root would block open until a writer appears, stalling the server. Both need write access inside the root.
+
+[copy]
+Copy F D streams the body through a sixteen kilobyte stack buffer: read up to sixteen kilobytes, then write all exactly the bytes read. Memory stays constant whatever the file size; reading the whole file into memory would let a large file set the allocation. A short read is harmless: only n bytes are forwarded.
+
+[copy_err]
+Read returning zero is end of file. Minus one with E INTR means a signal interrupted the call, so it retries. Any other error, or a failed write all, returns minus one. It copies until end of file, not Content-Length bytes, so a file that grows mid send overruns the declared length.
+
+[serve]
+Static files serve ties it together. If opening fails, it sends the error response, passing send body through, so a HEAD request's error has no body, and returns that status for the access log.
+
+[serve_head]
+Otherwise it sends the head with the real file size. Only if that succeeded, and send body is true, does copy F D run. So HEAD gets identical headers, including the true Content-Length, and no copy. The copy's result is cast to void: the status line is already sent, so a failure just means the client left. Then the descriptor is closed and it returns two hundred, OK.
+
+[outro]
+Next: the router, where function pointers pick a handler from a route table.

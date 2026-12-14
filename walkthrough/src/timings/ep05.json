@@ -1,0 +1,90 @@
+{
+  "intro": {
+    "start": 0.5,
+    "duration": 11.072
+  },
+  "fd": {
+    "start": 12.022,
+    "duration": 12.864
+  },
+  "partial": {
+    "start": 25.336,
+    "duration": 14.528
+  },
+  "loop": {
+    "start": 40.314,
+    "duration": 15.339
+  },
+  "eintr": {
+    "start": 56.103,
+    "duration": 11.84
+  },
+  "errors": {
+    "start": 68.393,
+    "duration": 9.301
+  },
+  "sigpipe": {
+    "start": 78.144,
+    "duration": 11.904
+  },
+  "convention": {
+    "start": 90.498,
+    "duration": 6.72
+  },
+  "void": {
+    "start": 97.668,
+    "duration": 10.752
+  },
+  "head": {
+    "start": 108.87,
+    "duration": 11.712
+  },
+  "allow": {
+    "start": 121.032,
+    "duration": 17.216
+  },
+  "lld": {
+    "start": 138.698,
+    "duration": 16.363
+  },
+  "close": {
+    "start": 155.511,
+    "duration": 11.712
+  },
+  "snprintf_ret": {
+    "start": 167.673,
+    "duration": 17.984
+  },
+  "snprintf_cast": {
+    "start": 186.107,
+    "duration": 20.16
+  },
+  "text": {
+    "start": 206.717,
+    "duration": 9.259
+  },
+  "head_sem": {
+    "start": 216.425,
+    "duration": 15.744
+  },
+  "head_static": {
+    "start": 232.619,
+    "duration": 7.595
+  },
+  "error": {
+    "start": 240.664,
+    "duration": 12.608
+  },
+  "error_wire": {
+    "start": 253.722,
+    "duration": 6.144
+  },
+  "limit": {
+    "start": 260.316,
+    "duration": 15.061
+  },
+  "outro": {
+    "start": 275.827,
+    "duration": 4.181
+  }
+}

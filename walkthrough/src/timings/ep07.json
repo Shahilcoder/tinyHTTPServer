@@ -1,0 +1,86 @@
+{
+  "intro": {
+    "start": 0.5,
+    "duration": 10.389
+  },
+  "symlink": {
+    "start": 11.339,
+    "duration": 13.888
+  },
+  "build_path": {
+    "start": 25.677,
+    "duration": 21.739
+  },
+  "realpath": {
+    "start": 47.866,
+    "duration": 13.739
+  },
+  "realpath_heap": {
+    "start": 62.055,
+    "duration": 13.099
+  },
+  "free_paths": {
+    "start": 75.603,
+    "duration": 12.48
+  },
+  "errno_save": {
+    "start": 88.533,
+    "duration": 9.877
+  },
+  "within": {
+    "start": 98.861,
+    "duration": 12.139
+  },
+  "prefix_bug": {
+    "start": 111.449,
+    "duration": 15.893
+  },
+  "prefix_fix": {
+    "start": 127.793,
+    "duration": 9.813
+  },
+  "errno_map": {
+    "start": 138.056,
+    "duration": 30.095
+  },
+  "toctou": {
+    "start": 168.601,
+    "duration": 15.936
+  },
+  "toctou_fix": {
+    "start": 184.987,
+    "duration": 19.541
+  },
+  "s_isreg": {
+    "start": 204.979,
+    "duration": 20.203
+  },
+  "size": {
+    "start": 225.631,
+    "duration": 7.061
+  },
+  "limits": {
+    "start": 233.143,
+    "duration": 19.861
+  },
+  "copy": {
+    "start": 253.454,
+    "duration": 17.067
+  },
+  "copy_err": {
+    "start": 270.971,
+    "duration": 15.957
+  },
+  "serve": {
+    "start": 287.378,
+    "duration": 10.539
+  },
+  "serve_head": {
+    "start": 298.367,
+    "duration": 19.861
+  },
+  "outro": {
+    "start": 318.678,
+    "duration": 3.584
+  }
+}

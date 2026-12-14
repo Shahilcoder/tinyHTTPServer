@@ -1,0 +1,102 @@
+{
+  "intro": {
+    "start": 0.5,
+    "duration": 12.544
+  },
+  "boundary": {
+    "start": 13.494,
+    "duration": 14.272
+  },
+  "order": {
+    "start": 28.216,
+    "duration": 9.024
+  },
+  "method": {
+    "start": 37.69,
+    "duration": 9.216
+  },
+  "method_400": {
+    "start": 47.356,
+    "duration": 9.984
+  },
+  "method_405": {
+    "start": 57.79,
+    "duration": 14.699
+  },
+  "version": {
+    "start": 72.939,
+    "duration": 9.515
+  },
+  "version_505": {
+    "start": 82.903,
+    "duration": 19.051
+  },
+  "pct": {
+    "start": 102.404,
+    "duration": 11.072
+  },
+  "hex": {
+    "start": 113.926,
+    "duration": 14.016
+  },
+  "decode_root": {
+    "start": 128.392,
+    "duration": 8.725
+  },
+  "decode_query": {
+    "start": 137.567,
+    "duration": 11.541
+  },
+  "decode_cast": {
+    "start": 149.559,
+    "duration": 11.349
+  },
+  "decode_escape": {
+    "start": 161.358,
+    "duration": 9.067
+  },
+  "decode_hex": {
+    "start": 170.875,
+    "duration": 8.619
+  },
+  "demo_ok": {
+    "start": 179.943,
+    "duration": 10.496
+  },
+  "demo_nul": {
+    "start": 190.889,
+    "duration": 8.661
+  },
+  "control": {
+    "start": 200.001,
+    "duration": 11.819
+  },
+  "nul_why": {
+    "start": 212.269,
+    "duration": 18.432
+  },
+  "lf_why": {
+    "start": 231.151,
+    "duration": 13.547
+  },
+  "length": {
+    "start": 245.148,
+    "duration": 13.717
+  },
+  "length_caller": {
+    "start": 259.315,
+    "duration": 18.432
+  },
+  "copy": {
+    "start": 278.197,
+    "duration": 12.885
+  },
+  "order_why": {
+    "start": 291.533,
+    "duration": 17.6
+  },
+  "outro": {
+    "start": 309.583,
+    "duration": 4.117
+  }
+}

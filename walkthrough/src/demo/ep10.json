@@ -1,0 +1,26 @@
+[
+  {
+    "cmd": "curl -si 127.0.0.1:8099/",
+    "output": "HTTP/1.1 200 OK\nContent-Type: text/html; charset=utf-8\nContent-Length: 211\nX-Content-Type-Options: nosniff\nConnection: close\n\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>tinyhttp</title>\n</head>\n<body>\n  <h1>Hello from tinyhttp</h1>\n  <p>If you can read this, static file serving works.</p>\n</body>\n</html>\n"
+  },
+  {
+    "cmd": "curl -si 127.0.0.1:8099/health",
+    "output": "HTTP/1.1 200 OK\nContent-Type: text/plain; charset=utf-8\nContent-Length: 3\nX-Content-Type-Options: nosniff\nConnection: close\n\nok\n"
+  },
+  {
+    "cmd": "curl -si 127.0.0.1:8099/nope",
+    "output": "HTTP/1.1 404 Not Found\nContent-Type: text/plain; charset=utf-8\nContent-Length: 14\nX-Content-Type-Options: nosniff\nConnection: close\n\n404 Not Found\n"
+  },
+  {
+    "cmd": "curl -si --path-as-is 127.0.0.1:8099/../CMakeLists.txt",
+    "output": "HTTP/1.1 403 Forbidden\nContent-Type: text/plain; charset=utf-8\nContent-Length: 14\nX-Content-Type-Options: nosniff\nConnection: close\n\n403 Forbidden\n"
+  },
+  {
+    "cmd": "curl -si 127.0.0.1:8099/a%00b",
+    "output": "HTTP/1.1 400 Bad Request\nContent-Type: text/plain; charset=utf-8\nContent-Length: 16\nX-Content-Type-Options: nosniff\nConnection: close\n\n400 Bad Request\n"
+  },
+  {
+    "cmd": "curl -si -X POST 127.0.0.1:8099/",
+    "output": "HTTP/1.1 405 Method Not Allowed\nContent-Type: text/plain; charset=utf-8\nContent-Length: 23\nAllow: GET, HEAD\nX-Content-Type-Options: nosniff\nConnection: close\n\n405 Method Not Allowed\n"
+  }
+]

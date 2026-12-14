@@ -1,0 +1,101 @@
+[intro]
+The last episode: main dot C. Argument parsing, signals, one cleanup path, then the real server answering real requests, and what to build next.
+
+[main_args]
+main takes at most two arguments, a port and a document root, with defaults eight oh eight oh and public. More than two prints the usage line and exits with EXIT FAILURE.
+
+[main_port]
+parse port returns a bool and writes the value through an out pointer, so a failure can't be mistaken for a port.
+
+[port_atoi]
+Why strtol and not atoi? atoi can't report errors: for input that isn't a number it returns zero, indistinguishable from a real zero. And if the value doesn't fit in an int, the behaviour is undefined.
+
+[port_errno]
+strtol reports overflow by setting errno to E RANGE, but never clears errno on success. So the code zeroes errno first; otherwise a stale value from an earlier call would read as a failure.
+
+[port_end]
+The end pointer marks where parsing stopped. Equal to the start: no digits at all, like empty input. Not at the null terminator: trailing garbage, like eight oh eight oh x, which strtol alone would accept.
+
+[port_range]
+Then the range: one to U INT sixteen MAX, sixty five thousand five hundred thirty five. Zero is rejected, because bind treats port zero as any free port.
+
+[port_cast]
+Only then the cast to uint sixteen t. The value is known to fit, and the cast is explicit because dash W conversion flags the implicit narrowing from long.
+
+[root_realpath]
+The document root is canonicalised once, at startup, by real path: absolute, with symbolic links and dot dot resolved. Episode seven's is within root check compares every resolved file against this exact prefix.
+
+[root_heap]
+Passing NULL makes real path allocate the result with malloc, as POSIX twenty oh eight allows. No PATH MAX buffer, no truncation; the cost is one free at the end.
+
+[root_dir]
+real path only proves the path exists. The stat system call and S I S DIR check it's a directory, so a mistyped root fails at startup, not on the first request.
+
+[sig_why]
+Signals. Control C sends SIG INT; kill sends SIG TERM. The default action for both terminates the process on the spot: the shutdown code after the loop never runs, and the exit status reports death by signal.
+
+[sig_sigaction]
+Both handlers are installed with sigaction, not the function signal. The C standard leaves it implementation defined whether the handler resets after one delivery, and historical systems disagree on whether interrupted system calls restart: System V doesn't, B S D does. sigaction states both explicitly.
+
+[sig_struct]
+The struct is zeroed, the handler set, and sig empty set clears the mask of extra signals blocked while the handler runs.
+
+[sig_restart]
+The flags are deliberately zero. With S A RESTART, the kernel would restart an interrupted accept call, and the loop would sit in accept until the next client connected.
+
+[sig_loop]
+Without it, accept fails with E INTR. As in episode nine, the loop rechecks its condition, sees the flag, closes the listening socket, and returns zero.
+
+[sig_handler]
+The handler only sets a flag. A signal can arrive anywhere, including inside printf or malloc while they hold a lock or half updated data; calling them again from the handler can deadlock or corrupt the heap. Only async signal safe functions are allowed. That's CERT rule SIG thirty C, cited in the comment.
+
+[sig_volatile]
+The flag's type has two qualifiers, for two failures. volatile: the object can change outside the program's visible flow, so every loop check is a real load, never a cached register. sig atomic t: an integer read and written as one indivisible access, so no torn value. It's the type the C standard lets a handler write. CERT SIG thirty one C.
+
+[sig_pipe]
+The third call ignores SIG PIPE. Writing to a socket whose peer has gone raises SIG PIPE, whose default action terminates the process: one client disconnecting mid response would kill the server. Ignored, write fails with E PIPE, and write all from episode five returns minus one like any other error.
+
+[cleanup]
+Back in main. exit code starts as EXIT FAILURE; only a zero return from server run, a clean shutdown, sets EXIT SUCCESS.
+
+[cleanup_single]
+Every failure after real path, whether not a directory, sigaction, or the listening socket, falls through one if else chain to a single free and a single return. No destructors in C: one exit point frees the heap result exactly once, on every path.
+
+[demo]
+Now the real server, on port eight oh nine nine, serving the public directory. Every response here was captured from curl.
+
+[demo_root]
+Slash: H T T P status code two hundred, OK; the trailing slash maps to index dot html. Content Length two hundred eleven is the file size from F stat; then nosniff, Connection close, and the body.
+
+[demo_health]
+Slash health matches the route table from episode eight: two hundred, OK, with a three byte body, o k and a newline.
+
+[demo_404]
+Slash nope: real path fails with E NO ENT, mapped to H T T P status code four oh four, Not Found.
+
+[demo_403]
+dash dash path as is makes curl send the dot dot segment unchanged. The safe path check rejects any segment starting with a dot, before the file system is touched: four oh three, Forbidden.
+
+[demo_400]
+Percent zero zero decodes to a null byte, a control character: four hundred, Bad Request. Accepted, it would silently truncate the path as a C string.
+
+[demo_405]
+And POST: four oh five, Method Not Allowed, with the Allow header R F C ninety one ten requires.
+
+[next]
+That's the whole server. Four directions to take it, and what each would change.
+
+[next_tests]
+Tests first. The tests directory holds two empty files, and the test block in C Make Lists is commented out. But everything except main is the static library tinyhttp core precisely so a test executable can link it, with the same flags. Start with the parser: no I O, bytes in, struct out.
+
+[next_race]
+Second, the shutdown race noted in server dot C: a signal landing between the flag check and accept is only seen when the next client connects. The fix: the handler writes a byte to a pipe, which is async signal safe, and the loop waits in poll on both the listening socket and the pipe.
+
+[next_keepalive]
+Third, keep alive. Drop Connection close, and one connection carries many requests: bytes after C R L F C R L F belong to the next one, a request body must be framed by its Content Length, and idle connections need a timeout.
+
+[next_concurrency]
+Fourth, concurrency. A thread per connection keeps handle client unchanged, its buffers already on its own stack, but signals can then hit any thread, so workers block them with p thread sig mask. An event loop with poll keeps one thread, but sockets go non blocking: read request head becomes a state machine, and write all must treat E AGAIN as wait, not error.
+
+[outro]
+That's the series: every line of tiny H T T P, and the reasoning behind it. Thanks for watching.

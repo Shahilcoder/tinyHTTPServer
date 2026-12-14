@@ -1,0 +1,71 @@
+[intro]
+Episode nine: the server module, which owns every socket. The POSIX socket A P I from the socket system call to accept, the timeouts that keep an iterative server from stalling, and the loop that reads a request head off a T C P byte stream.
+
+[consts]
+Three constants: a listen backlog of sixteen, an eight kilobyte request head cap, and a five second socket timeout. They're enumerators, so they're integer constant expressions: a const int as an array size would be a variable length array, and dash W vla would warn on it.
+
+[sock_socket]
+The function create listen socket. The socket system call returns a new file descriptor, or minus one with errno set. A F INET with SOCK STREAM means I P version four and T C P. On failure, P error prints the call's name and the error string for errno.
+
+[sock_reuse]
+Then the set sock opt system call enables the S O REUSE ADDR socket option. This server closes each connection first, so its side of every closed connection sits in TIME WAIT, for twice the maximum segment lifetime. Without the option, a restart fails in bind with E ADDR IN USE until those expire.
+
+[sock_addr]
+The address is a struct sock addr in, the I P version four layout, zeroed with mem set first. The port must be in network byte order, big endian. H T O N S converts it: on a little endian machine, eight oh eight oh stored as is would bind port three six eight nine five.
+
+[sock_pton]
+inet P TO N parses one two seven dot zero dot zero dot one into four bytes, already in network byte order, and returns one on success. Loopback only. The alternative, IN ADDR ANY, binds every interface and exposes the server to the network.
+
+[sock_bind]
+The bind system call assigns that address. It takes a generic struct sock addr pointer and a length, hence the cast; the address family field tells the kernel which layout it's really reading.
+
+[sock_listen]
+The listen system call makes the socket passive. The backlog, sixteen, bounds the queue of connections the kernel has completed but the program hasn't accepted yet; POSIX calls it a hint. While one client is served, the next ones wait there. Every failure path closes the descriptor, so a failed setup leaks nothing.
+
+[run_accept]
+In server run, the accept system call blocks until that queue holds a connection, then returns a new file descriptor for that one client. The listening descriptor stays open and keeps queueing. The two null arguments decline the peer's address.
+
+[run_eintr]
+E INTR means a signal interrupted accept, so the loop rechecks the stop flag. Other errors go to P error and the loop continues, with no backoff: a persistent error, like E M FILE when the process is out of descriptors, would spin.
+
+[run_serve]
+Then set the timeouts, handle the client, close. handle client never closes the descriptor; server run owns it, so every return path ends at this one close.
+
+[to_why]
+Why timeouts. accept only means the T C P handshake finished. A client that connects and sends nothing leaves recv blocked forever, and since the server is iterative, every connection behind it waits. A slow loris style stall, from a single socket.
+
+[to_code]
+So each client socket gets a five second struct time val, as both the S O R C V TIME O and S O S N D TIME O socket options. A recv with no data for five seconds fails with E AGAIN. So does a write blocked because the client stopped reading.
+
+[to_limit]
+Two limits. The timeout bounds each call, not the request: a client trickling one byte every four seconds never trips it. A total deadline would need a clock check in the read loop. And if set sock opt fails, the error is printed but the client is still served.
+
+[hc_flow]
+handle client keeps the buffer on the stack, sized by request head max, and passes size of buf as the capacity. READ CLOSED returns without a response; the peer is gone or silent. READ TOO LARGE sends H T T P status code four thirty one, Request Header Fields Too Large.
+
+[rr_recv]
+read request head. used counts bytes received so far. Each recv writes at buf plus used, at most cap minus used bytes, so it can't overrun the buffer, and it may return any count up to that.
+
+[rr_eintr]
+E INTR is retried. main installs its handler without S A RESTART, so Control C during a read lands here, and the current client is finished first.
+
+[rr_closed]
+Zero means orderly shutdown: the peer sent its F I N. Minus one is an error or the timeout. Either way there's no request to answer, so both return READ CLOSED.
+
+[rr_scan]
+After each recv, the function H T T P request head length rescans the whole buffer for C R L F C R L F. Nonzero is the head's length: READ OK. Rescanning from the start is quadratic in the worst case, but bounded by eight kilobytes.
+
+[rr_full]
+If the buffer fills without a terminator, the loop ends and returns READ TOO LARGE, which becomes status code four thirty one.
+
+[run_flag]
+Back in server run, the loop reads the stop flag through a pointer to const volatile sig atomic T. Const: the server only reads it. Volatile: a signal handler writes it, so the compiler must reload it every iteration.
+
+[run_race]
+And a known race, documented in the comment. If the signal lands after the flag check but before accept blocks, accept isn't interrupted, and shutdown waits for the next connection. poll on the listening socket plus a self pipe would close that gap. It's a known limitation.
+
+[run_close]
+On shutdown, the listening descriptor is closed and server run returns zero. Every descriptor this module opens is closed on every path.
+
+[outro]
+Next: main and signals, the code that sets that stop flag.

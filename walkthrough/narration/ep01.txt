@@ -1,0 +1,117 @@
+[intro]
+This series is a code read of tiny H T T P: an H T T P one point one static file server in under nine hundred lines of C seventeen, with no dependencies beyond the C standard library and the POSIX A P I.
+We'll read every function: why it's written that way, which failure it guards against, and what was left out on purpose.
+
+[scope]
+First, the scope. Most of the code's simplicity follows from it.
+
+[scope_methods]
+Only the GET and HEAD request methods. HEAD is GET without the response body, so supporting it costs one boolean parameter. Every other method gets H T T P status code four oh five, Method Not Allowed.
+
+[scope_iterative]
+It's an iterative server: one thread, one connection at a time, no locking. The cost: a client that stalls blocks everyone behind it. So each client socket gets five second timeouts, through the S O R C V TIME O and S O S N D TIME O socket options.
+
+[scope_loopback]
+The listening socket binds to the loopback address, one two seven dot zero dot zero dot one, only. It's hard-coded, so the server is unreachable from the network.
+
+[scope_close]
+Every response carries the header Connection: close. One request per T C P connection, so there's no need to find where one request ends and the next begins.
+
+[scope_cap]
+And the request head is read into a fixed, eight kilobyte, stack-allocated buffer. A larger head gets H T T P status code four thirty one, Request Header Fields Too Large. The buffer never grows. The only heap allocation per request is real path's result, freed before the response goes out.
+
+[wire]
+The wire format, defined in R F C ninety one twelve. The request line is: the method, a single space, the request target, a single space, and the H T T P version.
+
+[wire_target]
+The request target can carry percent-encoding and a query string. That's where the parser's defensive work goes, in episode four.
+
+[wire_headers]
+Then the header fields, one per line. This server ignores them entirely. It never reads a request body, so it never needs the client's Content-Length header.
+
+[wire_crlf]
+Every line ends in C R L F: a carriage return byte, then a line feed byte.
+
+[wire_end]
+And an empty line, so C R L F C R L F, terminates the request head.
+
+[wire_stream]
+That terminator is the only way to know the head is complete. T C P is a byte stream, with no message boundaries: one call to the recv system call can return half a request line, or the whole head. So the server appends to its buffer and rescans after every recv.
+
+[resp]
+The response head is built by a single snprintf call, in the function H T T P send head. The status line carries the numeric status code and its reason phrase.
+
+[resp_length]
+The Content-Length header is the exact body size in bytes, taken from the F stat system call for files. The client could read until end of file, but an explicit length lets it detect a truncated response.
+
+[resp_nosniff]
+The header X Content Type Options: nosniff stops browsers from guessing the media type from the bytes, so a text file that looks like H T M L is never rendered as a page.
+
+[resp_check]
+Then the check. snprintf returns the number of characters it would have written. A negative return value is an encoding error; a value greater than or equal to the buffer size means truncation. Either way, the function returns minus one rather than send a malformed head. This pattern recurs throughout the code.
+
+[life]
+The lifecycle of a connection. The loop runs until a signal handler sets the stop requested flag. The accept system call blocks, then returns a new file descriptor for that one connection.
+
+[life_eintr]
+If accept fails with the error code E INTR, a signal interrupted the call, so the loop rechecks the flag. That's how Control C, which sends SIG INT, exits cleanly.
+
+[life_serve]
+Then set the socket timeouts, handle the client, and close the file descriptor. Strictly sequential.
+
+[life_read]
+Inside the function handle client, read the request head. If the peer closed the connection or timed out, just return. If the head didn't fit, send H T T P status code four thirty one.
+
+[life_parse]
+Otherwise, parse it into an H T T P request struct. A parse error is already an H T T P status code, sent straight back as an error response.
+
+[life_dispatch]
+A valid request goes to the function router dispatch, which returns the status code it sent, for the access log. Logging the path is safe: the parser rejects control characters, so a client can't forge log lines.
+
+[deps]
+That flow maps onto seven modules. main handles command line arguments and signal handlers. server owns the sockets. router matches the path against a route table.
+
+[deps_static]
+Unmatched paths fall through to static files, which resolves them inside the document root directory.
+
+[deps_response]
+H T T P response formats and writes responses. And H T T P status is a header-only enumeration of status codes that every module shares.
+
+[deps_request]
+H T T P request is the parser. It does no I O: bytes in, struct out, which makes it the easiest module to unit test.
+
+[deps_rule]
+Dependencies point one way, and any function not declared in a header is declared static, giving it internal linkage. A warning flag catches violations.
+
+[deps_order]
+We'll read bottom up: status codes in episode two, main in episode ten.
+
+[cmake_std]
+The build. C seventeen, with compiler extensions off, so C Make passes dash std equals C seventeen, not dash std equals G N U seventeen.
+
+[cmake_posix]
+Side effect, on glibc: the system headers then declare only I S O C functions, so POSIX functions like real path and sig action disappear. The preprocessor macro POSIX C source, set to two oh oh eight oh nine L, requests exactly POSIX twenty oh eight on every platform. On macOS the headers declare POSIX regardless, and the macro narrows them to that standard.
+
+[cmake_interface]
+That definition lives on tinyhttp flags, a C Make INTERFACE library target. It compiles nothing; its settings are usage requirements, applied to every target that links it.
+
+[warn_conv]
+The compiler flags dash W conversion and dash W sign conversion warn on every implicit narrowing or signedness change. That's why the code has explicit casts: each one is a conversion somebody checked.
+
+[warn_proto]
+Dash W missing prototypes warns on any non-static function defined without a prior declaration. That's what catches a missing static.
+
+[warn_misc]
+Dash W format equals two checks printf style format strings. Dash W shadow catches a local variable hiding an outer one. And dash W V L A warns on any variable length array, so every stack buffer has a compile time size.
+
+[cmake_options]
+Three C Make options, all off by default, add dash W error, which turns every warning into an error, the Address Sanitizer and Undefined Behavior Sanitizer, or a clang tidy pass on every file.
+
+[cmake_targets]
+Everything except main is compiled into the static library tinyhttp core. It links tinyhttp flags with the PUBLIC keyword, so the flags propagate to every target that links core. The executable is just main dot C, and a test binary would inherit identical flags.
+
+[make]
+The Makefile is a thin wrapper. make build configures and compiles a Debug build, and make run starts the server on T C P port eight oh eight oh.
+
+[outro]
+Next: the H T T P status enum, and why its switch statement deliberately has no default case.

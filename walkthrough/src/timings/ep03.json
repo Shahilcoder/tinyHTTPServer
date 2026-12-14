@@ -1,0 +1,106 @@
+{
+  "intro": {
+    "start": 0.5,
+    "duration": 11.904
+  },
+  "buf": {
+    "start": 12.854,
+    "duration": 10.56
+  },
+  "buf_nul": {
+    "start": 23.864,
+    "duration": 13.717
+  },
+  "buf_pairs": {
+    "start": 38.031,
+    "duration": 9.451
+  },
+  "struct": {
+    "start": 47.932,
+    "duration": 7.616
+  },
+  "struct_enum": {
+    "start": 55.998,
+    "duration": 16.469
+  },
+  "struct_why_enum": {
+    "start": 72.917,
+    "duration": 14.848
+  },
+  "struct_plus1": {
+    "start": 88.215,
+    "duration": 10.432
+  },
+  "head": {
+    "start": 99.097,
+    "duration": 11.392
+  },
+  "head_cond": {
+    "start": 110.939,
+    "duration": 12.288
+  },
+  "head_zero": {
+    "start": 123.677,
+    "duration": 4.971
+  },
+  "head_rescan": {
+    "start": 129.098,
+    "duration": 10.88
+  },
+  "head_lf": {
+    "start": 140.428,
+    "duration": 17.195
+  },
+  "crlf": {
+    "start": 158.073,
+    "duration": 8.107
+  },
+  "crlf_loop": {
+    "start": 166.629,
+    "duration": 13.013
+  },
+  "parse": {
+    "start": 180.093,
+    "duration": 6.549
+  },
+  "parse_line": {
+    "start": 187.092,
+    "duration": 10.411
+  },
+  "parse_rfc": {
+    "start": 197.953,
+    "duration": 14.208
+  },
+  "parse_sp1": {
+    "start": 212.611,
+    "duration": 11.925
+  },
+  "parse_sp2": {
+    "start": 224.986,
+    "duration": 8.235
+  },
+  "parse_version": {
+    "start": 233.671,
+    "duration": 7.424
+  },
+  "parse_ptrdiff": {
+    "start": 241.545,
+    "duration": 16.725
+  },
+  "parse_cast": {
+    "start": 258.72,
+    "duration": 10.24
+  },
+  "parse_headers": {
+    "start": 269.41,
+    "duration": 16.171
+  },
+  "parse_next": {
+    "start": 286.031,
+    "duration": 7.467
+  },
+  "outro": {
+    "start": 293.947,
+    "duration": 8.171
+  }
+}

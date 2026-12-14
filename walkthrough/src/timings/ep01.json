@@ -1,0 +1,158 @@
+{
+  "intro": {
+    "start": 0.5,
+    "duration": 18.133
+  },
+  "scope": {
+    "start": 19.083,
+    "duration": 3.072
+  },
+  "scope_methods": {
+    "start": 22.605,
+    "duration": 11.477
+  },
+  "scope_iterative": {
+    "start": 34.533,
+    "duration": 14.677
+  },
+  "scope_loopback": {
+    "start": 49.66,
+    "duration": 9.003
+  },
+  "scope_close": {
+    "start": 59.113,
+    "duration": 8.619
+  },
+  "scope_cap": {
+    "start": 68.181,
+    "duration": 16.171
+  },
+  "wire": {
+    "start": 84.802,
+    "duration": 9.685
+  },
+  "wire_target": {
+    "start": 94.937,
+    "duration": 6.635
+  },
+  "wire_headers": {
+    "start": 102.022,
+    "duration": 8.043
+  },
+  "wire_crlf": {
+    "start": 110.515,
+    "duration": 4.523
+  },
+  "wire_end": {
+    "start": 115.487,
+    "duration": 4.309
+  },
+  "wire_stream": {
+    "start": 120.247,
+    "duration": 14.592
+  },
+  "resp": {
+    "start": 135.289,
+    "duration": 9.344
+  },
+  "resp_length": {
+    "start": 145.083,
+    "duration": 11.072
+  },
+  "resp_nosniff": {
+    "start": 156.605,
+    "duration": 9.408
+  },
+  "resp_check": {
+    "start": 166.463,
+    "duration": 16.597
+  },
+  "life": {
+    "start": 183.51,
+    "duration": 10.133
+  },
+  "life_eintr": {
+    "start": 194.093,
+    "duration": 9.771
+  },
+  "life_serve": {
+    "start": 204.314,
+    "duration": 4.949
+  },
+  "life_read": {
+    "start": 209.713,
+    "duration": 10.475
+  },
+  "life_parse": {
+    "start": 220.638,
+    "duration": 8.384
+  },
+  "life_dispatch": {
+    "start": 229.472,
+    "duration": 11.584
+  },
+  "deps": {
+    "start": 241.506,
+    "duration": 9.045
+  },
+  "deps_static": {
+    "start": 251.001,
+    "duration": 5.077
+  },
+  "deps_response": {
+    "start": 256.529,
+    "duration": 8.832
+  },
+  "deps_request": {
+    "start": 265.811,
+    "duration": 7.232
+  },
+  "deps_rule": {
+    "start": 273.493,
+    "duration": 8.405
+  },
+  "deps_order": {
+    "start": 282.348,
+    "duration": 3.84
+  },
+  "cmake_std": {
+    "start": 286.638,
+    "duration": 8.96
+  },
+  "cmake_posix": {
+    "start": 296.048,
+    "duration": 20.267
+  },
+  "cmake_interface": {
+    "start": 316.765,
+    "duration": 9.365
+  },
+  "warn_conv": {
+    "start": 326.58,
+    "duration": 11.627
+  },
+  "warn_proto": {
+    "start": 338.657,
+    "duration": 7.765
+  },
+  "warn_misc": {
+    "start": 346.872,
+    "duration": 13.888
+  },
+  "cmake_options": {
+    "start": 361.21,
+    "duration": 11.136
+  },
+  "cmake_targets": {
+    "start": 372.796,
+    "duration": 14.4
+  },
+  "make": {
+    "start": 387.646,
+    "duration": 8.021
+  },
+  "outro": {
+    "start": 396.117,
+    "duration": 5.227
+  }
+}

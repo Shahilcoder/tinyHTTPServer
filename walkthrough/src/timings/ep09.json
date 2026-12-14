@@ -1,0 +1,98 @@
+{
+  "intro": {
+    "start": 0.5,
+    "duration": 13.483
+  },
+  "consts": {
+    "start": 14.433,
+    "duration": 14.997
+  },
+  "sock_socket": {
+    "start": 29.88,
+    "duration": 14.891
+  },
+  "sock_reuse": {
+    "start": 45.221,
+    "duration": 17.024
+  },
+  "sock_addr": {
+    "start": 62.695,
+    "duration": 15.701
+  },
+  "sock_pton": {
+    "start": 78.846,
+    "duration": 14.123
+  },
+  "sock_bind": {
+    "start": 93.419,
+    "duration": 9.685
+  },
+  "sock_listen": {
+    "start": 103.554,
+    "duration": 16.448
+  },
+  "run_accept": {
+    "start": 120.452,
+    "duration": 12.715
+  },
+  "run_eintr": {
+    "start": 133.617,
+    "duration": 12.736
+  },
+  "run_serve": {
+    "start": 146.803,
+    "duration": 8.427
+  },
+  "to_why": {
+    "start": 155.679,
+    "duration": 13.931
+  },
+  "to_code": {
+    "start": 170.06,
+    "duration": 14.549
+  },
+  "to_limit": {
+    "start": 185.059,
+    "duration": 13.589
+  },
+  "hc_flow": {
+    "start": 199.099,
+    "duration": 15.936
+  },
+  "rr_recv": {
+    "start": 215.485,
+    "duration": 10.411
+  },
+  "rr_eintr": {
+    "start": 226.345,
+    "duration": 8.107
+  },
+  "rr_closed": {
+    "start": 234.902,
+    "duration": 9.557
+  },
+  "rr_scan": {
+    "start": 244.909,
+    "duration": 14.165
+  },
+  "rr_full": {
+    "start": 259.525,
+    "duration": 6.784
+  },
+  "run_flag": {
+    "start": 266.759,
+    "duration": 12.245
+  },
+  "run_race": {
+    "start": 279.454,
+    "duration": 14.293
+  },
+  "run_close": {
+    "start": 294.197,
+    "duration": 7.467
+  },
+  "outro": {
+    "start": 302.114,
+    "duration": 2.965
+  }
+}

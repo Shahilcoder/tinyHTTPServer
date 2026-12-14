@@ -1,0 +1,68 @@
+[intro]
+This episode reads the two pure helpers in static files: choosing the Content-Type of a file, and rejecting request paths that could escape the document root. Both are short, and both are security relevant.
+
+[mime_why]
+Every response carries a Content-Type header: the media type, or MIME type, of the body. Because of the nosniff header, from episodes one and five, the browser stops guessing where it matters: it won't run a script or apply a stylesheet served with the wrong type, and won't sniff a response into H T M L.
+
+[mime_wrong]
+So the type has to be right. With nosniff, a browser refuses to apply a stylesheet that isn't served as text slash C S S, and refuses to run a script without a JavaScript type. In the other direction, anything served as text slash H T M L is rendered, and any script inside it runs with the site's origin.
+
+[mime_table]
+The mapping is a static const array of anonymous structs: an extension, and its media type. The text types carry charset equals U T F eight, so the browser doesn't guess the encoding either.
+
+[mime_linear]
+The lookup is a linear scan. sizeof the array divided by sizeof one element gives the entry count at compile time, so adding a row needs no other change. Thirteen string comparisons per request cost nothing next to the file read and the network write. A hash table, or a sorted array and bsearch, would be more code for no measurable gain.
+
+[mime_strrchr]
+The extension starts at the last dot, found by the standard library function str r chr, which returns a pointer to the last occurrence of a character, or NULL if there is none. No dot means no extension.
+
+[mime_dirdot]
+But the last dot can belong to a directory. In slash v one point two slash README, it's in the directory name. So the function also finds the last slash, and only accepts a dot that comes after it.
+
+[mime_multi]
+With several dots, the last one wins: site dot v two dot C S S is a C S S file. archive dot tar dot G Z yields dot G Z, which isn't in the table.
+
+[mime_case]
+The comparison is str case cmp, which ignores A S C I I case, so LOGO dot P N G is still image slash P N G. It's POSIX, not ISO C, declared in strings dot H, with an S. Strict C seventeen headers only promise ISO C, so the code relies on the POSIX C source macro from episode one to be entitled to it.
+
+[mime_default]
+Anything unmatched gets application slash octet stream: opaque bytes, which a browser downloads instead of rendering. Defaulting to text slash plain, or worse, text slash H T M L, would fail in the unsafe direction.
+
+[trav]
+Now the path check. The parser hands static files a decoded path, and episode seven builds the file system path by concatenating the document root and that path with snprintf.
+
+[trav_example]
+Here's the attack. Take the request GET slash dot dot slash dot dot slash etc slash passwd, and a document root of slash srv slash www. Concatenated, that's slash srv slash www slash dot dot slash dot dot slash etc slash passwd. The kernel resolves each dot dot to the parent directory, and the file it opens is slash etc slash passwd.
+
+[trav_encoded]
+curl collapses dot dot segments before sending, unless you pass dash dash path as is, but an attacker just writes raw bytes. Percent-encoding doesn't help either: percent two E percent two E is decoded by the parser in episode four, before this check runs.
+
+[safe_code]
+The function static files is safe path returns a bool. When it returns false, its caller responds with H T T P status code four oh three, Forbidden.
+
+[safe_slash]
+First, the path must start with a slash. The parser already guarantees that, but this function doesn't trust its caller. Without the slash, dash secret slash key would be appended straight to slash srv slash www, giving slash srv slash www dash secret: a sibling directory, outside the root.
+
+[safe_backslash]
+Second, any backslash is rejected. On POSIX a backslash is an ordinary filename byte, but on Windows it's a path separator, so backslash dot dot backslash is a traversal there. No legitimate path here needs one, so refusing it costs nothing.
+
+[safe_loop]
+Then the loop. p starts at the leading slash, and each iteration advances it to the next slash with str chr. For every slash it checks the byte right after it, the first byte of a segment. If that byte is a dot, the path is rejected. After a trailing slash, that byte is the terminating NUL, so the read stays in bounds.
+
+[safe_walk]
+Three paths. slash C S S slash site dot v two dot C S S passes: both segments start with a letter, and dots inside a segment don't matter. slash a slash dot dot slash dot dot slash b: a passes, the next segment starts with a dot, and it's rejected right there. slash dot git slash config fails on its first segment.
+
+[safe_segment]
+Why per segment, instead of searching for the substring dot dot? A substring search has false positives: notes dot dot T X T is a valid file name. And false negatives: it misses every segment that starts with a single dot.
+
+[safe_dotfiles]
+Those matter. A lone dot segment can't climb out of the root, but dotfiles are dangerous: slash dot E N V often holds credentials, and slash dot git slash config exposes the repository. One rule, no segment may start with a dot, blocks dot dot, dot, and every dotfile.
+
+[safe_limit]
+The trade-off: it also blocks slash dot well known, the directory that ACME certificate challenges and security dot T X T live in. For a loopback-only static server, that's acceptable.
+
+[safe_depth]
+This check is purely syntactic, so it knows nothing about symbolic links. A symlink inside the document root that points at slash etc passes it. Episode seven adds the second layer: real path resolves the link, and the result must still lie inside the root. Defence in depth.
+
+[outro]
+Next: opening files safely, with real path, the containment check, and F stat on the open descriptor.
